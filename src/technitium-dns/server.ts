@@ -67,14 +67,16 @@ export class TechnitiumServer {
     public readonly label: string;
     public readonly base_url: string;
     private readonly token: string;
+    private readonly timeout_ms: number;
 
-    public constructor(label: string, base_url: string, token: string) {
+    public constructor(label: string, base_url: string, token: string, timeout_ms: number) {
         if(!base_url.endsWith('/')) {
             base_url += '/';
         }
         this.label = label;
         this.base_url = base_url;
         this.token = token;
+        this.timeout_ms = timeout_ms;
     }
 
     public async get_raw_body<RetType>(path: string, additional_params: { [key: string]: string } = {}): Promise<[ApiStatus,RetType?]> {
@@ -82,7 +84,8 @@ export class TechnitiumServer {
         try {
             const rsp = await axios.get<{status: string, response: RetType}>(url, {
                 params: { 'token': this.token, ...additional_params },
-                validateStatus: null
+                validateStatus: null,
+                timeout: this.timeout_ms
             });
             if(rsp.status < 200 || rsp.status >= 300) {
                 console.error(`Got HTTP return code ${rsp.status} ${rsp.statusText} on request to "${url}"`);

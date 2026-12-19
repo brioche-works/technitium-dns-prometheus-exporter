@@ -72,6 +72,8 @@ In order to enable monitoring several DNS servers with the same exporter, enviro
 
 The variable part represented by a `*` is a kind of identifier, it can only contain numbers, uppercase letters and underscores. In the metrics, it is exported in lowercase as the `server` label. For instance if one were to set `TECHNITIUM_API_MY_DNS_BASE_URL`/`TECHNITIUM_API_MY_DNS_TOKEN`, one would have metrics with the `server="my_dns"` label. One would be able to override the label via the `TECHNITIUM_API_MY_DNS_LABEL` environment variable. 
 
+Requests to the DNS servers time out after 5 seconds by default. A server that does not answer in time is reported with `technitium_dns_status` set to `1` (unreachable). The timeout can be changed, in milliseconds, with `TECHNITIUM_EXPORTER_REQUEST_TIMEOUT_MS`, and `0` disables it. The servers are queried one after another, with two requests each, so in the worst case a scrape takes about 2 × (number of servers) × timeout. Keep that below the scrape timeout of Prometheus.
+
 ### Build the container locally
 
 ```bash

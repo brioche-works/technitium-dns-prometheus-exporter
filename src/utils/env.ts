@@ -3,7 +3,8 @@ import { TechnitiumServer } from "../technitium-dns/server.js";
 
 const defaults: {[name: string]: string} = {
 	'TECHNITIUM_EXPORTER_REQUIRE_AUTHENTICATION': 'false',
-	'TECHNITIUM_EXPORTER_PORT': '8080'
+	'TECHNITIUM_EXPORTER_PORT': '8080',
+	'TECHNITIUM_EXPORTER_REQUEST_TIMEOUT_MS': '5000'
 }
 
 function get_env(name: string): string {
@@ -26,6 +27,8 @@ function get_env_uint(name: string): number {
 }
 
 
+const REQUEST_TIMEOUT_MS = get_env_uint('TECHNITIUM_EXPORTER_REQUEST_TIMEOUT_MS');
+
 const ENV_VAR_REG = /^TECHNITIUM_API_([0-9A-Z_-]+)_BASE_URL/;
 
 function read_servers_from_env(): TechnitiumServer[] {
@@ -47,7 +50,7 @@ function read_servers_from_env(): TechnitiumServer[] {
 		if(server_label_var in process.env) {
 			server_label = process.env[server_label_var]!;
 		}
-		res.push(new TechnitiumServer(server_label, server_url, process.env[server_token_var]!));
+		res.push(new TechnitiumServer(server_label, server_url, process.env[server_token_var]!, REQUEST_TIMEOUT_MS));
 	}
 	if(res.length === 0) {
 		throw Error('Found no valid server definition');
